@@ -3,6 +3,11 @@
 Compiled from the GitHub release notes, pull requests and git history. Dates
 are those of the GitHub releases.
 
+## 0.1.5 — 2026-12-14
+
+- Metadata release: added CITATION.cff so Zenodo records list the
+  correct author. No code or behaviour changes.
+
 ## 0.1.4 — 2026-10-31
 
 - The plugin's Zenodo DOI was added to its metadata and to the README. No changes to the analysis itself.
