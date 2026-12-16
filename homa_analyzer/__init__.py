@@ -20,7 +20,7 @@ import logging
 logger = logging.getLogger(__name__)
 
 PLUGIN_NAME = "HOMA Analyzer"
-PLUGIN_VERSION = "0.1.5"
+PLUGIN_VERSION = "0.1.6"
 PLUGIN_AUTHOR = "HiroYokoyama"
 PLUGIN_DESCRIPTION = (
     "Compute the HOMA aromaticity index of each ring in the 3D structure, "
@@ -31,7 +31,7 @@ PLUGIN_TAGS = ["Analysis", "Visualization"]
 PLUGIN_DEPENDENCIES = ["numpy", "PySide6-Essentials", "pyvista", "rdkit"]
 PLUGIN_OPTIONAL_DEPENDENCIES = []
 PLUGIN_SUPPORTED_MOLEDITPY_VERSION = ">=5.0.0, <6.0.0"
-PLUGIN_SUPPORTED_PYTHON_VERSION = ">=3.9, <3.15"
+PLUGIN_SUPPORTED_PYTHON_VERSION = ">=3.9"
 
 MENU_LABEL = "HOMA Analyzer"
 WINDOW_ID = "homa_analyzer_dock"
