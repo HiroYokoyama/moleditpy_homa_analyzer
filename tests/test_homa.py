@@ -136,6 +136,29 @@ class TestWithRDKit:
         (r,) = homa.analyze_mol(self._embed("C1CCCCC1"))
         assert not r.aromatic and r.homa < 0
 
+    def test_rings_of_bonds_made_from_distances(self):
+        """The host adds such bonds without perceiving rings (metal complexes)."""
+        flat = self._embed("c1ccccc1")
+        mol = self.Chem.RWMol()
+        for atom in flat.GetAtoms():
+            mol.AddAtom(self.Chem.Atom(atom.GetSymbol()))
+        for bond in flat.GetBonds():
+            mol.AddBond(
+                bond.GetBeginAtomIdx(), bond.GetEndAtomIdx(), self.Chem.BondType.SINGLE
+            )
+        mol.AddConformer(flat.GetConformer())
+        (ring,) = homa.analyze_mol(mol.GetMol())
+        assert ring.size == 6 and ring.homa > 0.5
+
+    def test_azulene_stays_aromatic_after_mmff(self):
+        from rdkit.Chem import AllChem
+
+        mol = self._embed("c1ccc2cccc2cc1")
+        AllChem.MMFFOptimizeMolecule(mol)
+        flags = [a.GetIsAromatic() for a in mol.GetAtoms()]
+        assert all(r.aromatic for r in homa.analyze_mol(mol))
+        assert [a.GetIsAromatic() for a in mol.GetAtoms()] == flags
+
     def test_no_conformer_raises(self):
         with pytest.raises(ValueError):
             homa.analyze_mol(self.Chem.MolFromSmiles("c1ccccc1"))
