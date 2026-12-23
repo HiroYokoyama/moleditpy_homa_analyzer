@@ -20,7 +20,7 @@ import logging
 logger = logging.getLogger(__name__)
 
 PLUGIN_NAME = "HOMA Analyzer"
-PLUGIN_VERSION = "0.1.6"
+PLUGIN_VERSION = "0.1.7"
 PLUGIN_AUTHOR = "HiroYokoyama"
 PLUGIN_DESCRIPTION = (
     "Compute the HOMA aromaticity index of each ring in the 3D structure, "

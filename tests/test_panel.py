@@ -292,6 +292,38 @@ def test_poll_notices_new_optimization(make_panel):
     assert p.warning_label.isHidden()
 
 
+def _stretch(mol):
+    """Move one atom inside the same molecule object, as the 3D editor does."""
+    conf = mol.GetConformer()
+    p = conf.GetAtomPosition(0)
+    conf.SetAtomPosition(0, (p.x * 1.1, p.y * 1.1, p.z * 1.1))
+
+
+def test_poll_notices_moved_atoms_without_an_overlay(make_panel):
+    p, _ = make_panel(_benzene(), show_labels=False)
+    p.refresh()
+    assert not p._actor_names
+    old = p.results[0].homa
+    _stretch(p.context.current_mol)
+    p.show()
+    p._poll()
+    assert p.results[0].homa < old
+
+
+@pytest.mark.parametrize("export", ["export_csv", "export_bonds"])
+def test_exports_use_the_current_coordinates(make_panel, tmp_path, monkeypatch, export):
+    p, _ = make_panel(_benzene(), show_labels=False)
+    p.refresh()
+    path = str(tmp_path / "out.csv")
+    monkeypatch.setattr(
+        panel_mod.QFileDialog, "getSaveFileName", lambda *a, **k: (path, "")
+    )
+    old = p.results[0].homa
+    _stretch(p.context.current_mol)
+    assert getattr(p, export)()
+    assert p.results[0].homa < old
+
+
 def test_write_csv(make_panel, tmp_path):
     p, ctx = make_panel(_benzene(), "UFF (RDKit)")
     p.refresh()
@@ -355,7 +387,7 @@ def test_open_panel_replaces_a_deleted_dock(qapp):
 
 
 def test_metadata():
-    assert homa_analyzer.PLUGIN_VERSION == "0.1.6"
+    assert homa_analyzer.PLUGIN_VERSION == "0.1.7"
     assert homa_analyzer.PLUGIN_CATEGORY == "Analysis"
     assert "numpy" in homa_analyzer.PLUGIN_DEPENDENCIES
 

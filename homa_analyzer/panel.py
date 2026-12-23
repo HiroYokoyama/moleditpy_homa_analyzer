@@ -490,7 +490,7 @@ class HomaPanel(QWidget):
         mol = self.context.current_mol if self.context is not None else None
         raw = last_optimization_method(self._main_window())
         self.method = self._tracker.effective(mol, raw)
-        self._signature = (id(mol), raw)
+        self._signature = self._current_signature(mol, raw)
         self.results = []
         try:
             self.results = analyze_mol(mol)
@@ -697,17 +697,28 @@ class HomaPanel(QWidget):
             return False
         return any(name not in actors for name in self._wanted_actor_names())
 
+    @staticmethod
+    def _current_signature(mol, method):
+        """Changes with the molecule, its coordinates and the optimization label."""
+        coords = None
+        if mol is not None and mol.GetNumConformers():
+            coords = mol.GetConformer().GetPositions().tobytes()
+        return id(mol), coords, method
+
     def _poll(self) -> None:
         """The host clears the plotter on every redraw; recompute and redraw then."""
         if not self.isVisible():
             return
         mol = self.context.current_mol if self.context is not None else None
-        signature = (id(mol), last_optimization_method(self._main_window()))
+        signature = self._current_signature(
+            mol, last_optimization_method(self._main_window())
+        )
         if signature != self._signature or self._overlay_missing():
             self.refresh()
 
     # -- export ------------------------------------------------------------
     def export_csv(self) -> bool:
+        self.refresh()
         if not self.results:
             QMessageBox.information(
                 self, "HOMA Analyzer", "There are no rings to export."
@@ -744,6 +755,7 @@ class HomaPanel(QWidget):
         return [self.results[r] for r in rows if r < len(self.results)]
 
     def export_bonds(self) -> bool:
+        self.refresh()
         rings = self.selected_results()
         if not rings:
             QMessageBox.information(

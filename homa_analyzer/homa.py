@@ -10,14 +10,17 @@ one type, HOMA splits into EN + GEO (Krygowski and Cyranski, Tetrahedron 1996,
     EN  = alpha * (R_opt - R_av)**2              bond-length elongation
     GEO = (alpha/n) * sum_i (R_av - R_i)**2      bond-length alternation
 
-Pure Python: the RDKit molecule is only read through its own methods.
+RDKit is imported only when a molecule is analyzed.
 """
 
 from __future__ import annotations
 
+import logging
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+
+logger = logging.getLogger(__name__)
 
 # (alpha, R_opt in angstrom), keyed by the alphabetically sorted element pair.
 PARAMETERS: dict[tuple[str, str], tuple[float, float]] = {
@@ -115,13 +118,33 @@ def _ordered_ring(mol, atoms: Sequence[int]) -> list[int]:
     return order
 
 
+def _perceive_rings(mol):
+    """A copy of *mol* with its aromatic flags perceived, and its rings.
+
+    The host sets no rings for bonds made from distances (metal complexes loaded
+    from XYZ), and an MMFF optimization can leave aromatic flags of its own.
+    """
+    from rdkit import Chem
+
+    copy = Chem.Mol(mol)
+    rings = [tuple(ring) for ring in Chem.GetSymmSSSR(copy)]
+    try:
+        copy.UpdatePropertyCache(strict=False)
+        Chem.SetAromaticity(copy)
+    except (ValueError, RuntimeError) as exc:
+        logger.debug("HOMA Analyzer: aromaticity not perceived: %s", exc)
+        copy = mol
+    return copy, rings
+
+
 def analyze_mol(mol) -> list[RingResult]:
     """HOMA of every ring (RDKit's SSSR) of a molecule with a 3D conformer."""
     if mol is None or mol.GetNumConformers() == 0:
         raise ValueError("No 3D structure")
     conf = mol.GetConformer()
+    copy, rings = _perceive_rings(mol)
     results: list[RingResult] = []
-    for atoms in mol.GetRingInfo().AtomRings():
+    for atoms in rings:
         order = _ordered_ring(mol, list(atoms))
         symbols = [mol.GetAtomWithIdx(i).GetSymbol() for i in order]
         coords = []
@@ -137,7 +160,7 @@ def analyze_mol(mol) -> list[RingResult]:
                 symbols=symbols,
                 lengths=lengths,
                 center=center,
-                aromatic=all(mol.GetAtomWithIdx(i).GetIsAromatic() for i in order),
+                aromatic=all(copy.GetAtomWithIdx(i).GetIsAromatic() for i in order),
                 homa=homa,
                 en=en,
                 geo=geo,

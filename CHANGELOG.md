@@ -3,6 +3,17 @@
 Compiled from the GitHub release notes, pull requests and git history. Dates
 are those of the GitHub releases.
 
+## 0.1.7 — 2026-12-24
+
+### Wrong results
+
+- **0.1.6 and earlier: the table and both CSV exports could keep the values of the structure before an edit.** With nothing drawn in 3D (labels and spheres off and no ring selected, or no ring with HOMA parameters), moving an atom or changing a bond length in the same molecule was not noticed. The panel now follows the coordinates, and both exports compute the values again first. CSV files that were exported after an edit with the labels switched off should be exported again. With the default settings the values were updated.
+
+### Fixes
+
+- Metal complexes loaded from an XYZ file, such as metalloporphyrins, no longer give "The molecule has no rings".
+- The "Aromatic" column of the CSV no longer depends on the flags that an MMFF optimization leaves on the molecule (azulene was exported as not aromatic). HOMA itself does not use them.
+
 ## 0.1.6 — 2026-12-16
 
 - `PLUGIN_SUPPORTED_PYTHON_VERSION` is now `">=3.9"` (was `">=3.9, <3.15"`): the plugin no longer declares an upper Python bound, so the Plugin Installer stops warning on Python 3.15 and later. Metadata only; no code or behaviour changes.
